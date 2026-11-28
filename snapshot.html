@@ -690,6 +690,8 @@ svg.leaflet-image-layer.leaflet-interactive path {
  .leaflet-control-attribution{font-size:10px}
  .pin{width:38px;height:38px;border-radius:50%;background:var(--t1);color:#fff;font:700 15px/32px inherit;text-align:center;border:3px solid #fff;box-shadow:0 3px 10px rgba(15,23,42,.45);transition:transform .15s}
  .pin.t2{background:var(--t2)} .pin.sel{background:#dc2626;transform:scale(1.25)}
+ .pin{position:relative} .pin.fav::after,.pin.vis::after{content:"\2665";position:absolute;top:-8px;right:-8px;width:20px;height:20px;border-radius:50%;background:#fff;color:#e11d48;font:700 13px/20px inherit;box-shadow:0 1px 4px rgba(15,23,42,.4)}
+ .pin.vis:not(.fav)::after{content:"\2713";color:var(--t1)}
  .homepin{width:20px;height:20px;border-radius:50%;background:#2563eb;border:4px solid #fff;box-shadow:0 0 0 3px rgba(37,99,235,.35),0 2px 8px rgba(15,23,42,.4)}
 
  /* ---------- bottom drawer (phone) / side panel (desktop) ---------- */
@@ -743,6 +745,15 @@ svg.leaflet-image-layer.leaflet-interactive path {
  .li-main span{display:block;margin-top:1px;font-size:13px;color:var(--muted)}
  .tag{flex:none;padding:5px 10px;border-radius:10px;font-size:13px;font-weight:700;background:var(--bg);color:var(--ink,#0f172a);white-space:nowrap}
  .empty{padding:18px 4px;color:var(--muted)}
+ .mark{flex:none;font-size:18px;line-height:1;color:#e11d48} .mark.v{color:var(--t1);font-size:16px;font-weight:700}
+ #drawer-body.saved .flt{display:none}
+ #tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:0 0 12px;padding:4px;border-radius:14px;background:var(--bg)}
+ #tabs button{min-height:44px;border:0;border-radius:11px;background:none;font:inherit;font-weight:700;font-size:15px;color:var(--muted)}
+ #tabs button[aria-pressed=true]{background:#fff;color:var(--ink);box-shadow:0 1px 4px rgba(15,23,42,.15)}
+ #heart{flex:none;width:48px;height:48px;border:0;border-radius:50%;background:var(--bg);font-size:26px;line-height:1;color:#94a3b8}
+ #heart[aria-pressed=true]{color:#e11d48}
+ .visited{display:flex;align-items:center;justify-content:space-between;min-height:48px;margin:8px 0;padding:0 14px;border:1.5px solid var(--line);border-radius:14px;background:#fff;font:inherit;font-weight:700;font-size:15px;width:100%;color:var(--ink)}
+ .visited[aria-pressed=true]{background:#ccfbf1;border-color:var(--t1);color:#115e59}
  details.about{margin-top:6px;font-size:13px;color:var(--muted)}
  details.about summary{min-height:44px;display:flex;align-items:center;font-weight:600;color:var(--ink);font-size:15px;cursor:pointer}
 
@@ -805,10 +816,13 @@ svg.leaflet-image-layer.leaflet-interactive path {
  </button>
  <div id="drawer-body">
   <div class="block">
+   <div id="tabs"><button type="button" id="tab-best" aria-pressed="true">Best sites</button><button type="button" id="tab-saved" aria-pressed="false">Saved (0)</button></div>
+  </div>
+  <div class="block flt">
    <div class="row"><label class="label" for="rad">Distance from home</label><span class="pill"><b id="radv">100</b> miles</span></div>
    <input type="range" id="rad" min="5" max="100" step="5" value="100" aria-label="Distance from home in miles">
   </div>
-  <div class="block">
+  <div class="block flt">
    <div class="row"><span class="label">Which way the hill faces</span><span><button class="linkbtn" id="dirall" type="button">All</button><button class="linkbtn" id="dirnone" type="button">None</button></span></div>
    <p class="hint">Pick the wind direction you want. A hill facing west suits a west wind.</p>
    <div id="dirs">
@@ -822,7 +836,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
     <label class="chip"><input type="checkbox" class="d" value="7" checked><span>NW</span></label>
    </div>
   </div>
-  <div class="block">
+  <div class="block flt">
    <label class="switch"><span>Show hill outlines</span><input type="checkbox" id="faces"><i></i></label>
   </div>
   <div class="block">
@@ -842,6 +856,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
  <div id="sheet-head">
   <span class="num" id="sheet-num">1</span>
   <div class="ht"><div class="st" id="sheet-title"></div><div class="ss" id="sheet-sub"></div></div>
+  <button id="heart" type="button" aria-pressed="false" aria-label="Favorite this site">&#9825;</button>
   <button id="sheet-close" type="button" aria-label="Close site details">&times;</button>
  </div>
  <div id="sheet-body"></div>
@@ -866,6 +881,15 @@ const hav=(a,b,c,d)=>{const R=6371,t=x=>x*Math.PI/180,dl=t(c-a),dn=t(d-b);
 const wide=()=>window.matchMedia('(min-width:900px)').matches;
 
 let region=new URLSearchParams(location.search).get('region'), home=null, sites=[], total=0, shown=[], selectedId=null;
+const SF={lat:37.7749,lon:-122.4194};
+const milesFromSF=p=>Math.round(hav(SF.lat,SF.lon,p.lat,p.lon)/MI);
+const skey=p=>p.lat.toFixed(4)+','+p.lon.toFixed(4);
+let saved={}; try{saved=JSON.parse(localStorage.getItem('banditos.saved')||'{}')}catch(e){}
+const st=p=>saved[skey(p)]||{};
+function setSt(p,patch){const k=skey(p),n={...st(p),...patch};
+ if(n.fav||n.visited)saved[k]=n;else delete saved[k];
+ try{localStorage.setItem('banditos.saved',JSON.stringify(saved))}catch(e){}}
+let mode='best';
 let shownIds=new Set(), markers={}, lzLine=null, lzDot=null, facesLayer=null;
 
 const map=L.map('map',{zoomControl:false,tap:true}).setView([37.8,-122.2],8);
@@ -895,7 +919,7 @@ function passes(p){
  if(home&&hav(home.lat,home.lon,p.lat,p.lon)>+$('rad').value*MI) return false;
  return true;
 }
-function pinIcon(p,i,sel){return L.divIcon({className:'',html:`<div class="pin ${p.rank_tier===1?'':'t2'} ${sel?'sel':''}">${i+1}</div>`,iconSize:[38,38],iconAnchor:[19,19]})}
+function pinIcon(p,i,sel){const s=st(p);return L.divIcon({className:'',html:`<div class="pin ${p.rank_tier===1?'':'t2'} ${sel?'sel':''} ${s.fav?'fav':s.visited?'vis':''}">${i+1}</div>`,iconSize:[38,38],iconAnchor:[19,19]})}
 function drawHome(){
  homeLayer.clearLayers();
  L.marker([home.lat,home.lon],{icon:L.divIcon({className:'',html:'<div class="homepin"></div>',iconSize:[20,20],iconAnchor:[10,10]}),interactive:false,keyboard:false}).addTo(homeLayer);
@@ -911,7 +935,9 @@ function draw(){
  $('rad').style.setProperty('--pct',((rad-+$('rad').min)/(+$('rad').max-+$('rad').min)*100)+'%');
  if(home) drawHome();
  pts.clearLayers(); markers={};
- const eligible=sites.filter(passes); shown=eligible.slice(0,TOPN);          // sites arrive sorted best-first
+ const savedSites=sites.filter(p=>saved[skey(p)]);
+ $('tab-saved').textContent=`Saved (${savedSites.length})`;
+ const eligible=mode==='saved'?savedSites:sites.filter(passes); shown=mode==='saved'?savedSites:eligible.slice(0,TOPN);          // sites arrive sorted best-first
  shown.forEach((p,i)=>{
   markers[p.id]=L.marker([p.lat,p.lon],{icon:pinIcon(p,i,p.id===selectedId),riseOnHover:true,keyboard:true,title:`Site ${i+1}`})
    .on('click',()=>selectSite(p,false)).addTo(pts);
@@ -919,14 +945,15 @@ function draw(){
  shownIds=new Set(shown.map(p=>p.id));
  if(selectedId&&!shownIds.has(selectedId)) closeSheet();
  const where=home?` of ${esc(home.name)}`:'';
- $('count').innerHTML=shown.length?`Top ${shown.length} sites<small>${eligible.length} within ${rad} miles${where}${filterSummary()}</small>`
+ $('count').innerHTML=mode==='saved'?(shown.length?`${shown.length} saved site${shown.length>1?'s':''}<small>Hearted or marked visited</small>`:`No saved sites yet<small>Tap the heart on a site to save it</small>`):shown.length?`Top ${shown.length} sites<small>${eligible.length} within ${rad} miles${where}${filterSummary()}</small>`
    :`No sites match<small>Try more directions or a bigger distance${filterSummary()}</small>`;
- $('listhead').textContent=shown.length?`Best ${shown.length}, in order`:'No sites match these filters';
+ $('listhead').textContent=mode==='saved'?'Your saved sites':shown.length?`Best ${shown.length}, in order`:'No sites match these filters';
  $('list').innerHTML=shown.length?shown.map((p,i)=>`<li data-id="${p.id}" tabindex="0" role="button">
    <span class="num ${p.rank_tier===1?'':'t2'}">${i+1}</span>
-   <span class="li-main"><b>${esc(p.near_name||'Unnamed hill')}</b><span>${p.face_height_m} m hill &middot; ${p.walk_to_parking_m===null?'?':p.walk_to_parking_m} m walk</span></span>
+   <span class="li-main"><b>${esc(p.near_name||'Unnamed hill')}</b><span>From SF: ${milesFromSF(p)} mi &middot; ${p.face_height_m} m hill</span></span>
+   ${st(p).fav?'<span class="mark" aria-label="Favorite">&#9829;</span>':''}${st(p).visited?'<span class="mark v" aria-label="Visited">&#10003;</span>':''}
    <span class="tag">Faces ${DIRABB[sector(p.aspect_deg)]}</span></li>`).join('')
-   :'<li class="empty" style="border:0;min-height:0">Nothing to show. Turn on more directions or move the distance slider up.</li>';
+   :`<li class="empty" style="border:0;min-height:0">${mode==='saved'?'Nothing saved yet. Open a site and tap the heart.':'Nothing to show. Turn on more directions or move the distance slider up.'}</li>`;
  document.querySelectorAll('#list li[data-id]').forEach(li=>{
   const go=()=>{const p=shown.find(x=>x.id===li.dataset.id);if(p)selectSite(p,true)};
   li.onclick=go;li.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}};
@@ -944,7 +971,8 @@ function sheetHtml(p,i){
    :`${p.lz.area_ha} ha field, ${Math.round(p.lz.distance_km*1000)} m from launch`):'No landing field found';
  const t1=p.rank_tier===1;
  const flags=(p.flags||[]).filter(f=>!/to nearest road\/trail/.test(f));
- return `<div class="stats">${stat(p.face_height_m+' m','Hill height')}${stat(p.slope_deg+'&deg;','Slope')}${stat(p.walk_to_parking_m===null?'?':p.walk_to_parking_m+' m','Walk from parking')}</div>
+ return `<div class="stats">${stat(milesFromSF(p)+' mi','From SF')}${stat(p.face_height_m+' m','Hill height')}${stat(p.slope_deg+'&deg;','Slope')}</div>
+  <button class="visited" id="visited" type="button" aria-pressed="${!!st(p).visited}"><span>Visited</span><span>${st(p).visited?'&#10003; Yes':'Not yet'}</span></button>
   <div class="line"><span class="k">Landing:</span> ${esc(lz)}</div>
   <div class="line"><span class="k">Best wind:</span> from the ${dn} (${p.ideal_wind_dir_range[0]}&ndash;${p.ideal_wind_dir_range[1]}&deg;), about ${p.ideal_wind_speed_kmh[0]}&ndash;${p.ideal_wind_speed_kmh[1]} km/h</div>
   <div class="line"><span class="k">Launch:</span> ${Math.round(p.launch_open_frac*100)}% open grass or scrub, ${p.launch_elev_m} m above sea level</div>
@@ -973,10 +1001,14 @@ function selectSite(p,zoom){
  $('sheet-title').textContent=hillName(p);
  $('sheet-sub').textContent=`Faces ${DIRNAME[sector(p.aspect_deg)]} · Ranked ${p.rank} of ${total} sites`;
  $('sheet-body').innerHTML=sheetHtml(p,i); $('sheet-body').scrollTop=0;
+ paintHeart(p);
+ $('visited').onclick=()=>{setSt(p,{visited:!st(p).visited});draw();selectSite(p,false)};
  $('sheet').classList.add('open'); setDrawer(false);
  showLZ(p);
  focusOn([p.lat,p.lon],Math.max(map.getZoom(),zoom?14:12));
 }
+function paintHeart(p){const f=!!st(p).fav;$('heart').innerHTML=f?'&#9829;':'&#9825;';$('heart').setAttribute('aria-pressed',String(f))}
+$('heart').onclick=()=>{const p=sites.find(x=>x.id===selectedId);if(!p)return;setSt(p,{fav:!st(p).fav});paintHeart(p);draw()};
 function closeSheet(){
  $('sheet').classList.remove('open');
  if(selectedId&&markers[selectedId]){const p=shown.find(x=>x.id===selectedId);if(p)markers[selectedId].setIcon(pinIcon(p,shown.indexOf(p),false))}
@@ -1010,9 +1042,11 @@ async function boot(){
  draw();
 }
 function showStatus(t,bad){$('status').textContent=t;$('status').className=bad?'bad':''}
+function setMode(m){mode=m;$('drawer-body').classList.toggle('saved',m==='saved');$('tab-best').setAttribute('aria-pressed',String(m==='best'));$('tab-saved').setAttribute('aria-pressed',String(m==='saved'));draw()}
+$('tab-best').onclick=()=>setMode('best');$('tab-saved').onclick=()=>setMode('saved');
 $('rad').oninput=draw;
 document.querySelectorAll('.d').forEach(e=>e.onchange=draw);
 $('dirall').onclick=()=>{document.querySelectorAll('.d').forEach(e=>e.checked=true);draw()};
 $('dirnone').onclick=()=>{document.querySelectorAll('.d').forEach(e=>e.checked=false);draw()};
-boot().catch(e=>{$('count').innerHTML='Could not load sites';showStatus('Could not load sites: '+e,true)});
+boot().catch(e=>{$('count').innerHTML='Could not load sites<small>Start the app with: .venv/bin/python server.py</small>';showStatus('Could not load sites: '+e,true)});
 </script></body></html>
