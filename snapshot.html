@@ -701,10 +701,8 @@ svg.leaflet-image-layer.leaflet-interactive path {
  #status:empty{display:none} #status.bad{color:var(--bad)}
 
  /* ---------- map buttons ---------- */
- #layersbtn,#recenter{position:fixed;z-index:900;right:10px;border:0;background:#fff;box-shadow:0 4px 16px rgba(15,23,42,.25);height:44px}
- #layersbtn{bottom:calc(var(--peek) + var(--safe-b) + 40px);padding:0 16px;border-radius:22px;font-weight:600;font-size:15px}
- #recenter{bottom:calc(var(--peek) + var(--safe-b) + 94px);width:44px;border-radius:50%;display:grid;place-items:center}
- #layers{position:fixed;z-index:950;right:10px;bottom:calc(var(--peek) + var(--safe-b) + 94px);width:min(300px,calc(100vw - 20px));padding:12px 14px 6px;border-radius:18px;background:#fff;box-shadow:0 8px 32px rgba(15,23,42,.35)}
+ #layersbtn{position:fixed;z-index:900;right:10px;top:calc(var(--top-h) + 10px);height:44px;padding:0 16px;border:0;border-radius:22px;background:#fff;font-weight:600;font-size:15px;box-shadow:0 4px 16px rgba(15,23,42,.25)}
+ #layers{position:fixed;z-index:950;right:10px;top:calc(var(--top-h) + 62px);width:min(300px,calc(100vw - 20px));padding:12px 14px 6px;border-radius:18px;background:#fff;box-shadow:0 8px 32px rgba(15,23,42,.35)}
  #layers[hidden]{display:none}
  #layers .lh{font-size:13px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;margin-bottom:8px}
  #bases{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin-bottom:6px}
@@ -833,10 +831,10 @@ svg.leaflet-image-layer.leaflet-interactive path {
   #handle .txt{padding-top:6px}
   #topbar{top:calc(10px + var(--safe-t));left:436px;right:auto;width:min(460px,calc(100% - 460px))}
   #sheet{left:auto;right:12px;bottom:12px;width:400px;max-height:72dvh}
-  #layersbtn{right:12px;bottom:34px} #recenter{right:12px;bottom:88px} #layers{right:12px;bottom:88px}
+  #layersbtn{right:12px;top:12px} #layers{right:12px;top:64px}
   .leaflet-control-zoom{display:block}
   .leaflet-bottom.leaflet-right{bottom:0}
-  .leaflet-top.leaflet-right{top:12px}
+  .leaflet-top.leaflet-right{top:66px}
   .leaflet-control-zoom a{width:44px;height:44px;line-height:44px;font-size:22px}
  }
  /* ---------- dark theme: navy surfaces, cream text ---------- */
@@ -849,14 +847,14 @@ svg.leaflet-image-layer.leaflet-interactive path {
  .leaflet-bar a,.leaflet-bar a:hover{background:var(--surface);color:var(--ink);border-color:var(--line)}
  .pin.gen,.num.gen{color:var(--navy)}
  .pin.sel{background:var(--cream);color:var(--navy);box-shadow:0 0 0 4px var(--orange),0 3px 10px rgba(0,0,0,.5)}
- #top,#drawer,#sheet,#layers,#layersbtn,#recenter,#status{background:var(--surface)}
+ #top,#drawer,#sheet,#layers,#layersbtn,#status{background:var(--surface)}
  #drawer{border-top:1px solid var(--line)}
  #status{color:var(--ink)}
  #list li,.chip span,#rose button,.visited,.windbox{background:var(--card)}
  #rose button,.chip span{color:var(--ink)}
  #tabs button[aria-pressed=true]{background:var(--sel);color:var(--ink);box-shadow:none}
  #handle .grip{background:var(--track)}
- #handle .chev svg,#recenter svg{stroke:var(--ink)} #recenter svg circle:last-of-type{fill:var(--ink)}
+ #handle .chev svg{stroke:var(--ink)}
  input[type=range]::-webkit-slider-runnable-track{background:linear-gradient(to right,var(--accent) var(--pct,100%),var(--track) var(--pct,100%))}
  input[type=range].min::-webkit-slider-runnable-track,input[type=range].min::-moz-range-track{background:linear-gradient(to right,var(--track) var(--pct,0%),var(--accent) var(--pct,0%))}
  input[type=range]::-moz-range-track{background:var(--track)}
@@ -881,7 +879,6 @@ svg.leaflet-image-layer.leaflet-interactive path {
  <div id="status" role="status" aria-live="polite"></div>
 </div>
 
-<button id="recenter" type="button" aria-label="Recenter map"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0f172a" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2" fill="#0f172a"/><path d="M12 1v4M12 19v4M1 12h4M19 12h4"/></svg></button>
 <button id="layersbtn" type="button" aria-expanded="false" aria-controls="layers">Layers</button>
 <div id="layers" role="dialog" aria-label="Map layers" hidden>
  <div class="lh">Map style</div>
@@ -1020,7 +1017,6 @@ document.addEventListener('click',e=>{if(!$('layers').hidden&&!$('layers').conta
 let homeBounds=null;
 function recenter(animate){if(!homeBounds)return;
  map.fitBounds(homeBounds,{paddingTopLeft:[wide()?424:10,10],paddingBottomRight:[10,wide()?10:$('handle').offsetHeight+10],animate:!!animate})}
-$('recenter').onclick=()=>recenter(true);
 
 /* ---------- filters + drawing ---------- */
 function passes(p){
