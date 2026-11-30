@@ -682,7 +682,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
  #hdr{background:var(--t1);color:#fff;padding:calc(8px + var(--safe-t)) 16px 10px}
  #hdr h1{margin:0;font-size:22px;font-weight:800;letter-spacing:-.01em;line-height:1.15}
  #hdr p{margin:1px 0 0;font-size:13px;opacity:.92}
- #compass{display:flex;align-items:center;gap:16px;padding:10px 16px 12px}
+ #compass{display:flex;align-items:center;gap:16px;padding:2px 0 14px;margin-bottom:12px;border-bottom:1px solid var(--line)}
  #rose{flex:none;display:grid;grid-template-columns:repeat(3,48px);grid-auto-rows:48px;gap:6px}
  #rose button{padding:0;border-radius:14px;border:1.5px solid var(--line);background:#fff;font-weight:700;font-size:15px;color:#475569}
  #rose button.any{border-radius:50%;font-size:14px}
@@ -710,6 +710,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
  .leaflet-control-zoom{display:none}
  .leaflet-bottom.leaflet-right{bottom:calc(var(--peek) + var(--safe-b) + 2px)}
  .leaflet-container{font:inherit}
+ .leaflet-layer.vivid{filter:saturate(1.5) contrast(1.12) brightness(.91)}
  .leaflet-control-attribution{font-size:10px}
  .pin{width:38px;height:38px;border-radius:50%;background:var(--t1);color:#fff;font:700 15px/32px inherit;text-align:center;border:3px solid #fff;box-shadow:0 3px 10px rgba(15,23,42,.45);transition:transform .15s}
  .pin.t2{background:var(--t2)} .pin.gen{background:var(--gen)} .pin.sel{background:#dc2626;transform:scale(1.25)}
@@ -758,9 +759,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
  .switch i::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.3);transition:transform .2s}
  .switch input:checked+i{background:var(--accent)} .switch input:checked+i::after{transform:translateX(22px)}
 
- #listbar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 8px}
- #listhead{margin:0;font-size:16px;min-width:0}
- #sort{flex:none;height:44px;max-width:50%;padding:0 10px;border:0;border-radius:12px;background:var(--bg);font:inherit;font-weight:600;font-size:14px;color:var(--ink)}
+ #listhead{margin:0 0 8px;font-size:16px}
  #filters{padding:0}
  #filters summary{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:52px;font-weight:700;font-size:16px;cursor:pointer;list-style:none}
  #filters summary::-webkit-details-marker{display:none}
@@ -844,21 +843,6 @@ svg.leaflet-image-layer.leaflet-interactive path {
 
 <div id="top">
  <header id="hdr"><h1>Banditos</h1><p>Flying sites not for the faint of heart</p></header>
- <section id="compass" aria-label="Wind direction">
-  <div id="rose" role="group" aria-label="Wind from (pick one or more)">
-   <button type="button" data-d="7" aria-pressed="false" aria-label="Northwest">NW</button>
-   <button type="button" data-d="0" aria-pressed="false" aria-label="North">N</button>
-   <button type="button" data-d="1" aria-pressed="false" aria-label="Northeast">NE</button>
-   <button type="button" data-d="6" aria-pressed="false" aria-label="West">W</button>
-   <button type="button" class="any" id="windany" aria-pressed="true" aria-label="Any wind direction">Any</button>
-   <button type="button" data-d="2" aria-pressed="false" aria-label="East">E</button>
-   <button type="button" data-d="5" aria-pressed="false" aria-label="Southwest">SW</button>
-   <button type="button" data-d="4" aria-pressed="false" aria-label="South">S</button>
-   <button type="button" data-d="3" aria-pressed="false" aria-label="Southeast">SE</button>
-  </div>
-  <div id="wtext"><div class="wl" id="wlabel">Wind from</div><div id="wsum" aria-live="polite">Any direction</div>
-   <p class="wh">Tap one or more. A hill facing west suits a west wind.</p></div>
- </section>
 </div>
 
 <div id="topbar">
@@ -892,6 +876,21 @@ svg.leaflet-image-layer.leaflet-interactive path {
   <details class="block flt" id="filters">
    <summary><span>Filters</span><span class="fsp"><span class="pill" id="fcount" hidden></span></span></summary>
    <div class="fbody">
+    <section id="compass" aria-label="Wind direction">
+     <div id="rose" role="group" aria-label="Wind from (pick one or more)">
+      <button type="button" data-d="7" aria-pressed="false" aria-label="Northwest">NW</button>
+      <button type="button" data-d="0" aria-pressed="false" aria-label="North">N</button>
+      <button type="button" data-d="1" aria-pressed="false" aria-label="Northeast">NE</button>
+      <button type="button" data-d="6" aria-pressed="false" aria-label="West">W</button>
+      <button type="button" class="any" id="windany" aria-pressed="true" aria-label="Any wind direction">Any</button>
+      <button type="button" data-d="2" aria-pressed="false" aria-label="East">E</button>
+      <button type="button" data-d="5" aria-pressed="false" aria-label="Southwest">SW</button>
+      <button type="button" data-d="4" aria-pressed="false" aria-label="South">S</button>
+      <button type="button" data-d="3" aria-pressed="false" aria-label="Southeast">SE</button>
+     </div>
+     <div id="wtext"><div class="wl" id="wlabel">Wind from</div><div id="wsum" aria-live="polite">Any direction</div>
+      <p class="wh">Tap one or more. A hill facing west suits a west wind.</p></div>
+    </section>
     <div class="row"><label class="label" for="rad">Distance from home</label><span class="pill"><b id="radv">100</b> miles</span></div>
     <input type="range" id="rad" min="5" max="100" step="5" value="100" aria-label="Distance from home in miles">
     <div class="row" style="margin-top:8px"><label class="label" for="hgt">Hill height</label><span class="pill">at least <b id="hgtv">0</b> m</span></div>
@@ -902,8 +901,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
    </div>
   </details>
   <div class="block">
-   <div id="listbar"><h2 id="listhead">Best sites</h2>
-    <select id="sort" class="flt" aria-label="Sort sites"><option value="best">Best match</option><option value="sf">Closest to SF</option></select></div>
+   <h2 id="listhead">Best sites</h2>
    <ol id="list"></ol>
    <details class="about"><summary>About this list</summary>
     <p>Green numbers are on public land that the official land database confirms is open. Purple numbers are on city, county or regional land that looks public on OpenStreetMap (a park or trail) but the database doesn't confirm, so check access first.</p>
@@ -953,12 +951,12 @@ const st=p=>saved[skey(p)]||{};
 function setSt(p,patch){const k=skey(p),n={...st(p),...patch};
  if(n.fav||n.visited)saved[k]=n;else delete saved[k];
  try{localStorage.setItem('banditos.saved',JSON.stringify(saved))}catch(e){}}
-let mode='best', sortBy='best', winds=[];   // winds: chosen wind-from sectors, empty = any
+let mode='best', winds=[];   // winds: chosen wind-from sectors, empty = any
 let shownIds=new Set(), markers={}, lzLine=null, lzDot=null, facesLayer=null;
 
 const map=L.map('map',{zoomControl:false,tap:true}).setView([37.8,-122.2],8);
 L.control.zoom({position:'topright'}).addTo(map);
-const outdoor=L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,maxNativeZoom:17,attribution:'Esri, HERE, Garmin, USGS'}).addTo(map);
+const outdoor=L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,maxNativeZoom:17,className:'vivid',attribution:'Esri, HERE, Garmin, USGS'}).addTo(map);
 const light=L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}',{maxNativeZoom:16,maxZoom:19,attribution:'Esri, HERE, Garmin'});
 const topo=L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png',{maxZoom:17,attribution:'&copy; OpenTopoMap, OSM'});
 const sat=L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:18,attribution:'Esri'});
@@ -1010,12 +1008,13 @@ function draw(){
  $('rose').querySelectorAll('[data-d]').forEach(b=>b.setAttribute('aria-pressed',String(winds.includes(+b.dataset.d))));
  $('windany').setAttribute('aria-pressed',String(!winds.length)); $('wsum').textContent=windText();
  const nf=(rad<+$('rad').max)+(+$('hgt').value>+$('hgt').min)+(+$('slp').value>+$('slp').min)+$('gentle').checked;
- $('fcount').hidden=!nf; $('fcount').textContent=nf+' on';
+ const fp=[...(winds.length?[windText()]:[]),...(nf?[nf+' on']:[])].join(' \u00b7 ');
+ $('fcount').hidden=!fp; $('fcount').textContent=fp;
  if(home) drawHome();
  pts.clearLayers(); markers={};
  const savedSites=sites.filter(p=>saved[skey(p)]);
  $('tab-saved').textContent=`Saved (${savedSites.length})`;
- const eligible=mode==='saved'?savedSites:sites.filter(passes); if(sortBy==='sf'&&mode!=='saved')eligible.sort((a,b)=>milesFromSF(a)-milesFromSF(b)||a.rank-b.rank); shown=mode==='saved'?savedSites:[...eligible.filter(p=>!p.gentle).slice(0,TOPN),...eligible.filter(p=>p.gentle).slice(0,TOPN)];          // sites arrive sorted best-first
+ const eligible=mode==='saved'?savedSites:sites.filter(passes); shown=mode==='saved'?savedSites:[...eligible.filter(p=>!p.gentle).slice(0,TOPN),...eligible.filter(p=>p.gentle).slice(0,TOPN)];          // sites arrive sorted best-first
  shown.forEach((p,i)=>{
   markers[p.id]=L.marker([p.lat,p.lon],{icon:pinIcon(p,i,p.id===selectedId),riseOnHover:true,keyboard:true,title:`Site ${i+1}`})
    .on('click',()=>selectSite(p,false)).addTo(pts);
@@ -1025,7 +1024,7 @@ function draw(){
  const where=home?` of ${esc(home.name)}`:'';
  $('count').innerHTML=mode==='saved'?(shown.length?`${shown.length} saved site${shown.length>1?'s':''}<small>Hearted or marked visited</small>`:`No saved sites yet<small>Tap the heart on a site to save it</small>`):shown.length?`Top ${shown.length-nG} sites${nG?` + ${nG} gentle`:''}<small>${eligible.length} within ${rad} miles${where}${filterSummary()}</small>`
    :`No sites match<small>Try more directions, a bigger distance, or lower hill and slope minimums${filterSummary()}</small>`;
- $('listhead').textContent=mode==='saved'?'Your saved sites':shown.length?(sortBy==='sf'?`Closest to SF, nearest first`:`Best ${shown.length}, in order`):'No sites match these filters';
+ $('listhead').textContent=mode==='saved'?'Your saved sites':shown.length?`Best ${shown.length}, in order`:'No sites match these filters';
  $('list').innerHTML=shown.length?shown.map((p,i)=>`${p.gentle&&(i===0||!shown[i-1].gentle)?'<li class="sep">Gentle hills: need a stronger wind</li>':''}<li data-id="${p.id}" tabindex="0" role="button">
    <span class="num ${p.gentle?'gen':p.rank_tier===1?'':'t2'}">${i+1}</span>
    <span class="li-main"><b>${esc(p.near_name||'Unnamed hill')}</b><span>From SF: ${milesFromSF(p)} mi &middot; ${p.face_height_m} m hill</span></span>
@@ -1139,7 +1138,6 @@ function showStatus(t,bad){$('status').textContent=t;$('status').className=bad?'
 function setMode(m){mode=m;$('drawer-body').classList.toggle('saved',m==='saved');$('tab-best').setAttribute('aria-pressed',String(m==='best'));$('tab-saved').setAttribute('aria-pressed',String(m==='saved'));draw()}
 $('tab-best').onclick=()=>setMode('best');$('tab-saved').onclick=()=>setMode('saved');
 $('rad').oninput=draw;$('gentle').onchange=draw;$('hgt').oninput=draw;$('slp').oninput=draw;
-$('sort').onchange=()=>{sortBy=$('sort').value;draw()};
 $('rose').querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{const d=+b.dataset.d;
  winds=winds.includes(d)?winds.filter(x=>x!==d):[...winds,d]; if(winds.length===8)winds=[]; draw()});
 $('windany').onclick=()=>{winds=[];draw()};
