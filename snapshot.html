@@ -668,22 +668,45 @@ svg.leaflet-image-layer.leaflet-interactive path {
 </style>
 <style>
  :root{--ink:#0f172a;--muted:#64748b;--line:#e2e8f0;--bg:#f1f5f9;--accent:#0f766e;--t1:#0f766e;--t2:#7c3aed;--gen:#d97706;--bad:#b91c1c;
-  --peek:96px;--safe-b:env(safe-area-inset-bottom,0px);--safe-t:env(safe-area-inset-top,0px)}
+  --peek:96px;--top-h:0px;--safe-b:env(safe-area-inset-bottom,0px);--safe-t:env(safe-area-inset-top,0px)}
  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
  html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none;color:var(--ink);background:var(--t1);
   font:16px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
  button{font:inherit;color:inherit;cursor:pointer}
  #frame{position:fixed;z-index:1100;inset:0;pointer-events:none}
  #frame>*{pointer-events:auto}
- #map{position:fixed;inset:0;z-index:0;background:#dbe7ee}
+ #map{position:fixed;inset:var(--top-h) 0 0 0;z-index:0;background:#eef1f4}
+
+ /* ---------- header + wind compass (always visible) ---------- */
+ #top{position:fixed;z-index:1050;top:0;left:0;right:0;background:#fff;box-shadow:0 3px 14px rgba(15,23,42,.28)}
+ #hdr{background:var(--t1);color:#fff;padding:calc(8px + var(--safe-t)) 16px 10px}
+ #hdr h1{margin:0;font-size:22px;font-weight:800;letter-spacing:-.01em;line-height:1.15}
+ #hdr p{margin:1px 0 0;font-size:13px;opacity:.92}
+ #compass{display:flex;align-items:center;gap:16px;padding:10px 16px 12px}
+ #rose{flex:none;display:grid;grid-template-columns:repeat(3,48px);grid-auto-rows:48px;gap:6px}
+ #rose button{padding:0;border-radius:14px;border:1.5px solid var(--line);background:#fff;font-weight:700;font-size:15px;color:#475569}
+ #rose button.any{border-radius:50%;font-size:14px}
+ #rose button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#fff;box-shadow:0 2px 6px rgba(15,118,110,.4)}
+ #rose button:focus-visible{outline:3px solid #99f6e4;outline-offset:1px}
+ #wtext{flex:1;min-width:0}
+ #wtext .wl{font-size:13px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+ #wsum{margin-top:2px;font-size:22px;font-weight:800;line-height:1.2;color:var(--accent)}
+ #wtext .wh{margin:6px 0 0;font-size:12px;line-height:1.35;color:var(--muted)}
 
  /* ---------- top search bar ---------- */
- #topbar{position:fixed;z-index:1000;top:calc(10px + var(--safe-t));left:10px;right:10px;display:flex;flex-direction:column;gap:8px;pointer-events:none}
+ #topbar{position:fixed;z-index:1000;top:calc(var(--top-h) + 10px);left:10px;right:10px;display:flex;flex-direction:column;gap:8px;pointer-events:none}
  #status{pointer-events:auto;align-self:stretch;padding:10px 14px;border-radius:14px;background:#fff;color:#334155;font-size:14px;box-shadow:0 4px 16px rgba(15,23,42,.18)}
  #status:empty{display:none} #status.bad{color:var(--bad)}
 
  /* ---------- map buttons ---------- */
- #basemap{position:fixed;z-index:900;right:10px;bottom:calc(var(--peek) + var(--safe-b) + 40px);height:44px;padding:0 16px;border:0;border-radius:22px;background:#fff;font-weight:600;font-size:15px;box-shadow:0 4px 16px rgba(15,23,42,.25)}
+ #layersbtn,#recenter{position:fixed;z-index:900;right:10px;border:0;background:#fff;box-shadow:0 4px 16px rgba(15,23,42,.25);height:44px}
+ #layersbtn{bottom:calc(var(--peek) + var(--safe-b) + 40px);padding:0 16px;border-radius:22px;font-weight:600;font-size:15px}
+ #recenter{bottom:calc(var(--peek) + var(--safe-b) + 94px);width:44px;border-radius:50%;display:grid;place-items:center}
+ #layers{position:fixed;z-index:950;right:10px;bottom:calc(var(--peek) + var(--safe-b) + 94px);width:min(300px,calc(100vw - 20px));padding:12px 14px 6px;border-radius:18px;background:#fff;box-shadow:0 8px 32px rgba(15,23,42,.35)}
+ #layers[hidden]{display:none}
+ #layers .lh{font-size:13px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;margin-bottom:8px}
+ #bases{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin-bottom:6px}
+ #bases .chip span{font-size:14px}
  .leaflet-control-zoom{display:none}
  .leaflet-bottom.leaflet-right{bottom:calc(var(--peek) + var(--safe-b) + 2px)}
  .leaflet-container{font:inherit}
@@ -695,7 +718,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
  .homepin{width:20px;height:20px;border-radius:50%;background:#2563eb;border:4px solid #fff;box-shadow:0 0 0 3px rgba(37,99,235,.35),0 2px 8px rgba(15,23,42,.4)}
 
  /* ---------- bottom drawer (phone) / side panel (desktop) ---------- */
- #drawer{position:absolute;left:0;right:0;bottom:0;height:min(78dvh,680px);display:flex;flex-direction:column;background:#fff;
+ #drawer{position:absolute;left:0;right:0;bottom:0;height:min(calc(100dvh - var(--top-h) - 8px),680px);display:flex;flex-direction:column;background:#fff;
   border-radius:24px 24px 0 0;box-shadow:0 -4px 28px rgba(15,23,42,.28);
   transform:translateY(calc(100% - var(--peek) - var(--safe-b)));transition:transform .3s cubic-bezier(.2,.8,.2,1)}
  #drawer.expanded{transform:none}
@@ -724,7 +747,6 @@ svg.leaflet-image-layer.leaflet-interactive path {
  input[type=range]::-moz-range-progress{height:8px;border-radius:4px;background:var(--accent)}
  input[type=range]::-moz-range-thumb{width:26px;height:26px;border-radius:50%;background:#fff;border:4px solid var(--accent)}
 
- #dirs{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
  .chip{position:relative;display:block}
  .chip input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
  .chip span{display:flex;align-items:center;justify-content:center;min-height:48px;border-radius:14px;border:1.5px solid var(--line);background:#fff;font-weight:700;font-size:16px;color:#475569}
@@ -736,7 +758,17 @@ svg.leaflet-image-layer.leaflet-interactive path {
  .switch i::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.3);transition:transform .2s}
  .switch input:checked+i{background:var(--accent)} .switch input:checked+i::after{transform:translateX(22px)}
 
- #listhead{margin:0 0 8px;font-size:16px}
+ #listbar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 8px}
+ #listhead{margin:0;font-size:16px;min-width:0}
+ #sort{flex:none;height:44px;max-width:50%;padding:0 10px;border:0;border-radius:12px;background:var(--bg);font:inherit;font-weight:600;font-size:14px;color:var(--ink)}
+ #filters{padding:0}
+ #filters summary{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:52px;font-weight:700;font-size:16px;cursor:pointer;list-style:none}
+ #filters summary::-webkit-details-marker{display:none}
+ #filters summary::after{content:"";flex:none;width:10px;height:10px;margin:0 6px 0 2px;border:solid var(--muted);border-width:0 2.5px 2.5px 0;transform:rotate(45deg);transition:transform .2s}
+ #filters[open] summary::after{transform:rotate(-135deg)}
+ #filters .fsp{flex:1;display:flex;justify-content:flex-end}
+ #filters .fbody{padding:0 0 14px}
+ #filters .fbody .switch{margin-top:10px}
  #list{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:8px}
  #list li{display:flex;align-items:center;gap:12px;min-height:68px;padding:10px 12px;border:1.5px solid var(--line);border-radius:16px;background:#fff;cursor:pointer}
  #list li:active{background:var(--bg)}
@@ -750,9 +782,9 @@ svg.leaflet-image-layer.leaflet-interactive path {
  .empty{padding:18px 4px;color:var(--muted)}
  .mark{flex:none;font-size:18px;line-height:1;color:#e11d48} .mark.v{color:var(--t1);font-size:16px;font-weight:700}
  #drawer-body.saved .flt{display:none}
- #tabs,#sorts{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:0 0 12px;padding:4px;border-radius:14px;background:var(--bg)}
- #tabs button,#sorts button{min-height:44px;border:0;border-radius:11px;background:none;font:inherit;font-weight:700;font-size:15px;color:var(--muted)}
- #tabs button[aria-pressed=true],#sorts button[aria-pressed=true]{background:#fff;color:var(--ink);box-shadow:0 1px 4px rgba(15,23,42,.15)}
+ #tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:0 0 12px;padding:4px;border-radius:14px;background:var(--bg)}
+ #tabs button{min-height:44px;border:0;border-radius:11px;background:none;font:inherit;font-weight:700;font-size:15px;color:var(--muted)}
+ #tabs button[aria-pressed=true]{background:#fff;color:var(--ink);box-shadow:0 1px 4px rgba(15,23,42,.15)}
  #heart{flex:none;width:48px;height:48px;border:0;border-radius:50%;background:var(--bg);font-size:26px;line-height:1;color:#94a3b8}
  #heart[aria-pressed=true]{color:#e11d48}
  .visited{display:flex;align-items:center;justify-content:space-between;min-height:48px;margin:8px 0;padding:0 14px;border:1.5px solid var(--line);border-radius:14px;background:#fff;font:inherit;font-weight:700;font-size:15px;width:100%;color:var(--ink)}
@@ -792,12 +824,15 @@ svg.leaflet-image-layer.leaflet-interactive path {
  /* ---------- wide screens: side panel instead of drawer ---------- */
  @media (min-width:900px){
   :root{--peek:0px}
-  #drawer{left:12px;top:12px;bottom:12px;right:auto;width:400px;height:auto;border-radius:22px;transform:none;box-shadow:0 8px 32px rgba(15,23,42,.25)}
+  #map{inset:0}
+  #top{left:12px;top:12px;right:auto;width:400px;border-radius:22px;overflow:hidden}
+  #hdr{padding-top:12px}
+  #drawer{left:12px;top:calc(var(--top-h) + 24px);bottom:12px;right:auto;width:400px;height:auto;border-radius:22px;transform:none;box-shadow:0 8px 32px rgba(15,23,42,.25)}
   #handle{min-height:0;cursor:default;pointer-events:none} #handle .chev,#handle .grip{display:none}
   #handle .txt{padding-top:6px}
-  #topbar{left:436px;right:auto;width:min(460px,calc(100% - 460px))}
+  #topbar{top:calc(10px + var(--safe-t));left:436px;right:auto;width:min(460px,calc(100% - 460px))}
   #sheet{left:auto;right:12px;bottom:12px;width:400px;max-height:72dvh}
-  #basemap{right:12px;bottom:34px}
+  #layersbtn{right:12px;bottom:34px} #recenter{right:12px;bottom:88px} #layers{right:12px;bottom:88px}
   .leaflet-control-zoom{display:block}
   .leaflet-bottom.leaflet-right{bottom:0}
   .leaflet-top.leaflet-right{top:12px}
@@ -807,11 +842,41 @@ svg.leaflet-image-layer.leaflet-interactive path {
 </style></head><body>
 <div id="map" aria-label="Map of flying sites"></div>
 
+<div id="top">
+ <header id="hdr"><h1>Banditos</h1><p>Flying sites not for the faint of heart</p></header>
+ <section id="compass" aria-label="Wind direction">
+  <div id="rose" role="group" aria-label="Wind from (pick one or more)">
+   <button type="button" data-d="7" aria-pressed="false" aria-label="Northwest">NW</button>
+   <button type="button" data-d="0" aria-pressed="false" aria-label="North">N</button>
+   <button type="button" data-d="1" aria-pressed="false" aria-label="Northeast">NE</button>
+   <button type="button" data-d="6" aria-pressed="false" aria-label="West">W</button>
+   <button type="button" class="any" id="windany" aria-pressed="true" aria-label="Any wind direction">Any</button>
+   <button type="button" data-d="2" aria-pressed="false" aria-label="East">E</button>
+   <button type="button" data-d="5" aria-pressed="false" aria-label="Southwest">SW</button>
+   <button type="button" data-d="4" aria-pressed="false" aria-label="South">S</button>
+   <button type="button" data-d="3" aria-pressed="false" aria-label="Southeast">SE</button>
+  </div>
+  <div id="wtext"><div class="wl" id="wlabel">Wind from</div><div id="wsum" aria-live="polite">Any direction</div>
+   <p class="wh">Tap one or more. A hill facing west suits a west wind.</p></div>
+ </section>
+</div>
+
 <div id="topbar">
  <div id="status" role="status" aria-live="polite"></div>
 </div>
 
-<button id="basemap" type="button" aria-pressed="false">Satellite</button>
+<button id="recenter" type="button" aria-label="Recenter map"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0f172a" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2" fill="#0f172a"/><path d="M12 1v4M12 19v4M1 12h4M19 12h4"/></svg></button>
+<button id="layersbtn" type="button" aria-expanded="false" aria-controls="layers">Layers</button>
+<div id="layers" role="dialog" aria-label="Map layers" hidden>
+ <div class="lh">Map style</div>
+ <div id="bases" role="radiogroup" aria-label="Map style">
+  <label class="chip"><input type="radio" name="base" value="outdoor" checked><span>Topo</span></label>
+  <label class="chip"><input type="radio" name="base" value="terrain"><span>Contours</span></label>
+  <label class="chip"><input type="radio" name="base" value="light"><span>Light</span></label>
+  <label class="chip"><input type="radio" name="base" value="sat"><span>Satellite</span></label>
+ </div>
+ <label class="switch"><span>Hill outlines</span><input type="checkbox" id="faces"><i></i></label>
+</div>
 
 <div id="frame">
 <section id="drawer" aria-label="Filters and site list">
@@ -824,40 +889,21 @@ svg.leaflet-image-layer.leaflet-interactive path {
   <div class="block">
    <div id="tabs"><button type="button" id="tab-best" aria-pressed="true">Best sites</button><button type="button" id="tab-saved" aria-pressed="false">Saved (0)</button></div>
   </div>
-  <div class="block flt">
-   <div class="row"><label class="label" for="rad">Distance from home</label><span class="pill"><b id="radv">100</b> miles</span></div>
-   <input type="range" id="rad" min="5" max="100" step="5" value="100" aria-label="Distance from home in miles">
-   <div class="row" style="margin-top:8px"><label class="label" for="hgt">Hill height</label><span class="pill">at least <b id="hgtv">0</b> m</span></div>
-   <input type="range" class="min" id="hgt" min="100" max="725" step="5" value="100" aria-label="Minimum hill height in metres">
-   <div class="row" style="margin-top:8px"><label class="label" for="slp">Slope steepness (steepest part near launch)</label><span class="pill">at least <b id="slpv">0</b>&deg;</span></div>
-   <input type="range" class="min" id="slp" min="14" max="35" step="1" value="14" aria-label="Minimum steepest-slope angle in degrees">
-  </div>
-  <div class="block flt">
-   <div class="row"><span class="label">Sort sites by</span></div>
-   <div id="sorts" style="margin:8px 0 0"><button type="button" id="sort-best" aria-pressed="true">Best match</button><button type="button" id="sort-sf" aria-pressed="false">Closest to SF</button></div>
-  </div>
-  <div class="block flt">
-   <label class="switch"><span>Show gentle hills (need a stronger wind)</span><input type="checkbox" id="gentle"><i></i></label>
-  </div>
-  <div class="block flt">
-   <div class="row"><span class="label">Which way the hill faces</span><span><button class="linkbtn" id="dirall" type="button">All</button><button class="linkbtn" id="dirnone" type="button">None</button></span></div>
-   <p class="hint">Pick the wind direction you want. A hill facing west suits a west wind.</p>
-   <div id="dirs">
-    <label class="chip"><input type="checkbox" class="d" value="0" checked><span>N</span></label>
-    <label class="chip"><input type="checkbox" class="d" value="1" checked><span>NE</span></label>
-    <label class="chip"><input type="checkbox" class="d" value="2" checked><span>E</span></label>
-    <label class="chip"><input type="checkbox" class="d" value="3" checked><span>SE</span></label>
-    <label class="chip"><input type="checkbox" class="d" value="4" checked><span>S</span></label>
-    <label class="chip"><input type="checkbox" class="d" value="5" checked><span>SW</span></label>
-    <label class="chip"><input type="checkbox" class="d" value="6" checked><span>W</span></label>
-    <label class="chip"><input type="checkbox" class="d" value="7" checked><span>NW</span></label>
+  <details class="block flt" id="filters">
+   <summary><span>Filters</span><span class="fsp"><span class="pill" id="fcount" hidden></span></span></summary>
+   <div class="fbody">
+    <div class="row"><label class="label" for="rad">Distance from home</label><span class="pill"><b id="radv">100</b> miles</span></div>
+    <input type="range" id="rad" min="5" max="100" step="5" value="100" aria-label="Distance from home in miles">
+    <div class="row" style="margin-top:8px"><label class="label" for="hgt">Hill height</label><span class="pill">at least <b id="hgtv">0</b> m</span></div>
+    <input type="range" class="min" id="hgt" min="100" max="725" step="5" value="100" aria-label="Minimum hill height in metres">
+    <div class="row" style="margin-top:8px"><label class="label" for="slp">Slope steepness (steepest part near launch)</label><span class="pill">at least <b id="slpv">0</b>&deg;</span></div>
+    <input type="range" class="min" id="slp" min="14" max="35" step="1" value="14" aria-label="Minimum steepest-slope angle in degrees">
+    <label class="switch"><span>Show gentle hills (need a stronger wind)</span><input type="checkbox" id="gentle"><i></i></label>
    </div>
-  </div>
-  <div class="block flt">
-   <label class="switch"><span>Show hill outlines</span><input type="checkbox" id="faces"><i></i></label>
-  </div>
+  </details>
   <div class="block">
-   <h2 id="listhead">Best sites</h2>
+   <div id="listbar"><h2 id="listhead">Best sites</h2>
+    <select id="sort" class="flt" aria-label="Sort sites"><option value="best">Best match</option><option value="sf">Closest to SF</option></select></div>
    <ol id="list"></ol>
    <details class="about"><summary>About this list</summary>
     <p>Green numbers are on public land that the official land database confirms is open. Purple numbers are on city, county or regional land that looks public on OpenStreetMap (a park or trail) but the database doesn't confirm, so check access first.</p>
@@ -907,12 +953,14 @@ const st=p=>saved[skey(p)]||{};
 function setSt(p,patch){const k=skey(p),n={...st(p),...patch};
  if(n.fav||n.visited)saved[k]=n;else delete saved[k];
  try{localStorage.setItem('banditos.saved',JSON.stringify(saved))}catch(e){}}
-let mode='best', sortBy='best';
+let mode='best', sortBy='best', winds=[];   // winds: chosen wind-from sectors, empty = any
 let shownIds=new Set(), markers={}, lzLine=null, lzDot=null, facesLayer=null;
 
 const map=L.map('map',{zoomControl:false,tap:true}).setView([37.8,-122.2],8);
 L.control.zoom({position:'topright'}).addTo(map);
-const topo=L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png',{maxZoom:17,attribution:'&copy; OpenTopoMap, OSM'}).addTo(map);
+const outdoor=L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,maxNativeZoom:17,attribution:'Esri, HERE, Garmin, USGS'}).addTo(map);
+const light=L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}',{maxNativeZoom:16,maxZoom:19,attribution:'Esri, HERE, Garmin'});
+const topo=L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png',{maxZoom:17,attribution:'&copy; OpenTopoMap, OSM'});
 const sat=L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:18,attribution:'Esri'});
 const homeLayer=L.layerGroup().addTo(map), pts=L.layerGroup().addTo(map);
 L.control.attribution({prefix:false}).addTo(map);
@@ -925,15 +973,23 @@ $('handle').addEventListener('touchend',e=>{if(y0===null)return;const dy=y0-e.ch
  if(Math.abs(dy)>28){swiped=true;setDrawer(dy>0)}});
 $('handle').onclick=()=>{if(wide())return;if(swiped){swiped=false;return}setDrawer(!$('drawer').classList.contains('expanded'))};
 
-/* ---------- basemap ---------- */
-$('basemap').onclick=()=>{const s=!map.hasLayer(sat);
- if(s){map.addLayer(sat);map.removeLayer(topo)}else{map.addLayer(topo);map.removeLayer(sat)}
- $('basemap').textContent=s?'Map':'Satellite';$('basemap').setAttribute('aria-pressed',String(s))};
+/* ---------- layout, layers menu, recenter ---------- */
+function measureTop(){document.documentElement.style.setProperty('--top-h',$('top').offsetHeight+'px');map.invalidateSize()}
+measureTop(); if(window.ResizeObserver)new ResizeObserver(measureTop).observe($('top')); window.addEventListener('resize',measureTop);
+const BASES={outdoor,terrain:topo,light,sat};
+function setBase(n){for(const k in BASES)if(k!==n&&map.hasLayer(BASES[k]))map.removeLayer(BASES[k]);if(!map.hasLayer(BASES[n]))BASES[n].addTo(map).bringToBack()}
+document.querySelectorAll('input[name=base]').forEach(e=>e.onchange=()=>{if(e.checked)setBase(e.value)});
+function setLayersMenu(open){$('layers').hidden=!open;$('layersbtn').setAttribute('aria-expanded',String(open))}
+$('layersbtn').onclick=()=>setLayersMenu($('layers').hidden);
+document.addEventListener('click',e=>{if(!$('layers').hidden&&!$('layers').contains(e.target)&&!$('layersbtn').contains(e.target))setLayersMenu(false)});
+let homeBounds=null;
+function recenter(animate){if(!homeBounds)return;
+ map.fitBounds(homeBounds,{paddingTopLeft:[wide()?424:10,10],paddingBottomRight:[10,wide()?10:$('handle').offsetHeight+10],animate:!!animate})}
+$('recenter').onclick=()=>recenter(true);
 
 /* ---------- filters + drawing ---------- */
 function passes(p){
- const dirs=[...document.querySelectorAll('.d:checked')].map(e=>+e.value);
- if(!dirs.includes(sector(p.aspect_deg))) return false;
+ if(winds.length&&!winds.includes(sector(p.aspect_deg))) return false;
  if(home&&hav(home.lat,home.lon,p.lat,p.lon)>+$('rad').value*MI) return false;
  if(p.gentle&&!$('gentle').checked) return false;
  if(p.face_height_m<+$('hgt').value||(p.slope_p90_deg??p.slope_deg)<+$('slp').value) return false;
@@ -945,15 +1001,16 @@ function drawHome(){
  L.marker([home.lat,home.lon],{icon:L.divIcon({className:'',html:'<div class="homepin"></div>',iconSize:[20,20],iconAnchor:[10,10]}),interactive:false,keyboard:false}).addTo(homeLayer);
  L.circle([home.lat,home.lon],{radius:+$('rad').value*MI*1000,color:'#334155',weight:1.5,dashArray:'6 6',fill:false,interactive:false}).addTo(homeLayer);
 }
-function filterSummary(){
- const on=[...document.querySelectorAll('.d')].filter(e=>e.checked);
- if(on.length===8) return '';
- return on.length?` · ${on.map(e=>DIRABB[+e.value]).join(', ')} facing`:' · no direction chosen';
-}
+const windText=()=>!winds.length?'Any direction':winds.length===1?DIRABB[winds[0]]:winds.slice(0,-1).map(i=>DIRABB[i]).join(', ')+' or '+DIRABB[winds[winds.length-1]];
+function filterSummary(){return winds.length?` · wind from ${windText()}`:''}
 function draw(){
  const rad=+$('rad').value; $('radv').textContent=rad;
  for(const id of ['hgt','slp']){const e=$(id);$(id+'v').textContent=e.value;e.style.setProperty('--pct',((+e.value-+e.min)/(+e.max-+e.min)*100)+'%')}
  $('rad').style.setProperty('--pct',((rad-+$('rad').min)/(+$('rad').max-+$('rad').min)*100)+'%');
+ $('rose').querySelectorAll('[data-d]').forEach(b=>b.setAttribute('aria-pressed',String(winds.includes(+b.dataset.d))));
+ $('windany').setAttribute('aria-pressed',String(!winds.length)); $('wsum').textContent=windText();
+ const nf=(rad<+$('rad').max)+(+$('hgt').value>+$('hgt').min)+(+$('slp').value>+$('slp').min)+$('gentle').checked;
+ $('fcount').hidden=!nf; $('fcount').textContent=nf+' on';
  if(home) drawHome();
  pts.clearLayers(); markers={};
  const savedSites=sites.filter(p=>saved[skey(p)]);
@@ -974,7 +1031,7 @@ function draw(){
    <span class="li-main"><b>${esc(p.near_name||'Unnamed hill')}</b><span>From SF: ${milesFromSF(p)} mi &middot; ${p.face_height_m} m hill</span></span>
    ${st(p).fav?'<span class="mark" aria-label="Favorite">&#9829;</span>':''}${st(p).visited?'<span class="mark v" aria-label="Visited">&#10003;</span>':''}
    <span class="tag">Faces ${DIRABB[sector(p.aspect_deg)]}</span></li>`).join('')
-   :`<li class="empty" style="border:0;min-height:0">${mode==='saved'?'Nothing saved yet. Open a site and tap the heart.':'Nothing to show. Turn on more directions, move the distance slider up, or lower the hill and slope minimums.'}</li>`;
+   :`<li class="empty" style="border:0;min-height:0">${mode==='saved'?'Nothing saved yet. Open a site and tap the heart.':'Nothing to show. Pick more wind directions, move the distance slider up, or lower the hill and slope minimums.'}</li>`;
  document.querySelectorAll('#list li[data-id]').forEach(li=>{
   const go=()=>{const p=shown.find(x=>x.id===li.dataset.id);if(p)selectSite(p,true)};
   li.onclick=go;li.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}};
@@ -1055,8 +1112,8 @@ function showLZ(p){clearLZ();if(!p.lz)return;
  lzLine=L.polyline([[p.lat,p.lon],[p.lz.lat,p.lz.lon]],{color:'#16a34a',dashArray:'7 6',weight:4,interactive:false}).addTo(map);
  lzDot=L.circleMarker([p.lz.lat,p.lz.lon],{radius:9,color:'#fff',weight:3,fillColor:'#16a34a',fillOpacity:1,interactive:false}).addTo(map)}
 $('sheet-close').onclick=closeSheet;
-map.on('click',()=>{if($('sheet').classList.contains('open'))closeSheet();else if(!wide())setDrawer(false)});
-document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSheet()});
+map.on('click',()=>{setLayersMenu(false);if($('sheet').classList.contains('open'))closeSheet();else if(!wide())setDrawer(false)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeSheet();setLayersMenu(false)}});
 
 /* ---------- outlines ---------- */
 function loadFaces(){
@@ -1075,17 +1132,16 @@ async function boot(){
  for(const [id,k,fb] of [['hgt','face_height_m'],['slp','slope_p90_deg']]){const v=sites.map(p=>p[k]??p.slope_deg);if(v.length){const e=$(id);e.min=Math.min(...v);e.max=Math.max(...v);e.value=e.min}}
  $('rad').max=home.radius_miles; $('rad').value=Math.min(+$('rad').value||home.radius_miles,home.radius_miles);
  const dLat=home.radius_km/111, dLon=home.radius_km/(111.32*Math.cos(home.lat*Math.PI/180));
- map.fitBounds([[home.lat-dLat,home.lon-dLon],[home.lat+dLat,home.lon+dLon]],{padding:[10,10],animate:false});
+ homeBounds=[[home.lat-dLat,home.lon-dLon],[home.lat+dLat,home.lon+dLon]]; recenter(false);
  draw();
 }
 function showStatus(t,bad){$('status').textContent=t;$('status').className=bad?'bad':''}
 function setMode(m){mode=m;$('drawer-body').classList.toggle('saved',m==='saved');$('tab-best').setAttribute('aria-pressed',String(m==='best'));$('tab-saved').setAttribute('aria-pressed',String(m==='saved'));draw()}
 $('tab-best').onclick=()=>setMode('best');$('tab-saved').onclick=()=>setMode('saved');
 $('rad').oninput=draw;$('gentle').onchange=draw;$('hgt').oninput=draw;$('slp').oninput=draw;
-function setSort(m){sortBy=m;$('sort-best').setAttribute('aria-pressed',String(m==='best'));$('sort-sf').setAttribute('aria-pressed',String(m==='sf'));draw()}
-$('sort-best').onclick=()=>setSort('best');$('sort-sf').onclick=()=>setSort('sf');
-document.querySelectorAll('.d').forEach(e=>e.onchange=draw);
-$('dirall').onclick=()=>{document.querySelectorAll('.d').forEach(e=>e.checked=true);draw()};
-$('dirnone').onclick=()=>{document.querySelectorAll('.d').forEach(e=>e.checked=false);draw()};
+$('sort').onchange=()=>{sortBy=$('sort').value;draw()};
+$('rose').querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{const d=+b.dataset.d;
+ winds=winds.includes(d)?winds.filter(x=>x!==d):[...winds,d]; if(winds.length===8)winds=[]; draw()});
+$('windany').onclick=()=>{winds=[];draw()};
 boot().catch(e=>{$('count').innerHTML='Could not load sites<small>Start the app with: .venv/bin/python server.py</small>';showStatus('Could not load sites: '+e,true)});
 </script></body></html>
