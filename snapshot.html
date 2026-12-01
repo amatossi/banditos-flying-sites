@@ -867,6 +867,20 @@ svg.leaflet-image-layer.leaflet-interactive path {
  .actions a.alt{background:transparent;color:var(--teal-lt);border-color:var(--teal-lt)}
  #heart{color:#7f8db3} #heart[aria-pressed=true]{color:#ff5d7a}
  .mark{color:#ff5d7a}
+ /* ---------- export to SkyWizard ---------- */
+ #exportbtn{position:fixed;z-index:900;right:104px;top:calc(var(--top-h) + 10px);height:44px;padding:0 16px;border:0;border-radius:22px;background:var(--surface);font-weight:600;font-size:15px;box-shadow:0 4px 16px rgba(15,23,42,.25)}
+ #expdlg{position:fixed;z-index:1300;inset:0;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(5,9,22,.62)}
+ #expdlg[hidden]{display:none}
+ #expcard{width:min(380px,100%);max-height:100%;overflow-y:auto;padding:18px 16px 12px;border-radius:22px;background:var(--surface);border:1px solid var(--line);box-shadow:0 10px 40px rgba(0,0,0,.5)}
+ #expcard h2{margin:0 0 4px;font-size:18px;line-height:1.25}
+ #expcard .hint{margin:0 0 12px}
+ #expopts{display:flex;flex-direction:column;gap:8px}
+ #expopts button,#expcancel{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:52px;padding:0 16px;border:1.5px solid var(--line);border-radius:14px;background:var(--card);font-weight:700;font-size:16px;color:var(--ink);text-align:left}
+ #expopts button small{font-weight:500;font-size:13px;color:var(--muted)}
+ #expopts button:disabled{opacity:.45;cursor:default}
+ #expopts button:focus-visible,#expcancel:focus-visible,#exportbtn:focus-visible{outline:3px solid #99f6e4;outline-offset:1px}
+ #expcancel{justify-content:center;margin-top:8px;border-color:transparent;background:none;color:var(--teal-lt)}
+ @media (min-width:900px){#exportbtn{right:106px;top:12px}}
  @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head><body>
 <div id="map" aria-label="Map of flying sites"></div>
@@ -879,6 +893,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
  <div id="status" role="status" aria-live="polite"></div>
 </div>
 
+<button id="exportbtn" type="button" aria-haspopup="dialog">Export to SkyWizard</button>
 <button id="layersbtn" type="button" aria-expanded="false" aria-controls="layers">Layers</button>
 <div id="layers" role="dialog" aria-label="Map layers" hidden>
  <div class="lh">Map style</div>
@@ -952,6 +967,15 @@ svg.leaflet-image-layer.leaflet-interactive path {
  </div>
  <div id="sheet-body"></div>
 </aside>
+
+<div id="expdlg" role="dialog" aria-modal="true" aria-labelledby="exptitle" hidden>
+ <div id="expcard">
+  <h2 id="exptitle">Export the Top 10, Top 15, or Top 20?</h2>
+  <p class="hint" id="exphint"></p>
+  <div id="expopts"></div>
+  <button id="expcancel" type="button">Cancel</button>
+ </div>
+</div>
 
 <script>/* @preserve
  * Leaflet 1.9.4, a JS library for interactive maps. https://leafletjs.com
@@ -1156,6 +1180,52 @@ function loadFaces(){
   facesLayer=L.geoJSON(d,{style:()=>({color:'#fd6c32',weight:2,fillOpacity:.2}),interactive:false,filter:f=>shownIds.has(f.properties.id)}).addTo(map)}).catch(()=>{});
 }
 $('faces').onchange=e=>{if(!e.target.checked){if(facesLayer){map.removeLayer(facesLayer);facesLayer=null}return}loadFaces()};
+
+/* ---------- export to SkyWizard ---------- */
+/* File format: a JSON array, one object per site. Same rules as pipeline/skywizard.py (a test compares the two).
+   Required: name, lat, lon, facing. Optional: elev_ft, wind_mph [min,max], slope_deg, lz_lat, lz_lon. */
+const KMH_PER_MPH=1.609344, FT_PER_M=3.28084, DEFAULT_WIND_MPH=[8,15];
+const isNum=v=>typeof v==='number'&&isFinite(v), r5=v=>Math.round(v*1e5)/1e5;
+function skyRecord(p){
+ const r={lat:r5(p.lat),lon:r5(p.lon),facing:Math.round(p.aspect_deg)%360};
+ if(isNum(p.launch_elev_m)) r.elev_ft=Math.round(p.launch_elev_m*FT_PER_M);
+ const w=p.ideal_wind_speed_kmh;
+ r.wind_mph=Array.isArray(w)&&w.length===2&&isNum(w[0])&&isNum(w[1])&&w[0]>=0&&w[0]<=w[1]?[Math.round(w[0]/KMH_PER_MPH),Math.round(w[1]/KMH_PER_MPH)]:[...DEFAULT_WIND_MPH];
+ const sl=isNum(p.slope_p90_deg)?p.slope_p90_deg:p.slope_deg;
+ if(isNum(sl)) r.slope_deg=Math.round(sl);
+ if(p.lz&&isNum(p.lz.lat)&&isNum(p.lz.lon)){r.lz_lat=r5(p.lz.lat);r.lz_lon=r5(p.lz.lon)}
+ return r;
+}
+function skyFile(list){          // names must be unique: a repeat gets " (2)", " (3)"...
+ const used=new Set();
+ const recs=list.map(p=>{const base=`${p.near_name||'Unnamed hill'}, ${DIRABB[sector(p.aspect_deg)]} face`;
+  let name=base,k=1; while(used.has(name)) name=`${base} (${++k})`; used.add(name);
+  return {name,...skyRecord(p)}});
+ return '[\n'+recs.map(r=>JSON.stringify(r)).join(',\n')+'\n]\n';
+}
+const today=()=>{const d=new Date(),z=n=>String(n).padStart(2,'0');return `${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())}`};
+function downloadFile(text){
+ const url=URL.createObjectURL(new Blob([text],{type:'application/json'}));
+ const a=document.createElement('a'); a.href=url; a.download=`banditos-export-${today()}.json`;
+ document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(url),4000);
+}
+const favSites=()=>sites.filter(p=>st(p).fav);
+function exportChoices(){                 // what each button would export: respects the wind, distance, height, slope and gentle filters
+ const elig=sites.filter(passes), favs=favSites();
+ return [...[10,15,20].map(n=>({label:`Top ${n}`,list:elig.slice(0,n)})),...(favs.length?[{label:'My favorites',list:favs}]:[])];
+}
+function openExport(){
+ const where=winds.length?`wind from ${windText()}`:'any wind direction', miles=+$('rad').value;
+ $('exphint').textContent=`Using your current filters: ${where}, within ${miles} miles${$('gentle').checked?', gentle hills included':''}. My favorites ignores the filters.`;
+ $('expopts').innerHTML=exportChoices().map((c,i)=>`<button type="button" data-i="${i}"${c.list.length?'':' disabled'}><span>${c.label}</span><small>${c.list.length} site${c.list.length===1?'':'s'}</small></button>`).join('');
+ $('expopts').querySelectorAll('button').forEach(b=>b.onclick=()=>{const c=exportChoices()[+b.dataset.i];if(c&&c.list.length){downloadFile(skyFile(c.list));closeExport()}});
+ $('expdlg').hidden=false; setLayersMenu(false);
+ const first=$('expopts').querySelector('button:not(:disabled)')||$('expcancel'); first.focus();
+}
+function closeExport(){$('expdlg').hidden=true;$('exportbtn').focus()}
+$('exportbtn').onclick=openExport; $('expcancel').onclick=closeExport;
+$('expdlg').addEventListener('click',e=>{if(e.target===$('expdlg'))closeExport()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('expdlg').hidden)closeExport()});
 
 /* ---------- loading data + searching ---------- */
 async function boot(){
